@@ -1,7 +1,7 @@
 @if (!userRole()) {
 <ul class="text-[19px] font-semibold">
   <li><a (click)="scrollTop()" routerLink="/home" routerLinkActive="active">{{ 'nav.home' | translate }}</a></li>
-  <li><a (click)="scrollTop()" routerLink="/search-for-doctor" routerLinkActive="active">{{ 'nav.searchForDoctor' | translate }}</a></li>
+  <li><a (click)="scrollTop()" routerLink="/patient/auth/login" routerLinkActive="active">{{ 'nav.searchForDoctor' | translate }}</a></li>
   <li><a (click)="scrollTop()" routerLink="/specialities" routerLinkActive="active">{{ 'nav.specialties' | translate }}</a></li>
   <li><a (click)="scrollTop()" routerLink="/for-doctor" routerLinkActive="active">{{ 'nav.forDoctors' | translate }}</a></li>
   <li><a (click)="scrollTop()" routerLink="/about-us" routerLinkActive="active">{{ 'nav.aboutUs' | translate }}</a></li>
