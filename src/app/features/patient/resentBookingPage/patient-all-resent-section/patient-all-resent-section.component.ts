@@ -14,6 +14,7 @@ import { ToastrService } from 'ngx-toastr';
 import { TranslateModule } from '@ngx-translate/core';
 import { NotificationService } from '../../../patient/service/notification.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { parseApiError } from '../../../../core/utils/api-error.utils';
 
 @Component({
   selector: 'app-patient-all-resent-section',
@@ -185,13 +186,8 @@ export class PatientAllResentSectionComponent implements OnInit {
         this.closeCancelModal();
         this.loadAppointmentComming();
       },
-      error: (err) => {
+      error: () => {
         this.cancelingAppointment = false;
-        const apiError = err?.error;
-        this.toaster.error(
-          apiError?.message ||
-            (typeof apiError === 'string' && apiError ? apiError : 'تعذر إلغاء الحجز.'),
-        );
       },
     });
   }
@@ -206,34 +202,7 @@ export class PatientAllResentSectionComponent implements OnInit {
 
             this.loadAppointmentComming();
           },
-          error: (err) => {
-            const apiError = err?.error;
-
-            if (apiError?.message) {
-              this.toaster.error(apiError.message);
-              return;
-            }
-
-            if (Array.isArray(apiError?.errors)) {
-              apiError.errors.forEach((errItem: any) => {
-                const msg = errItem?.message || errItem;
-                const field = errItem?.field ? `${errItem.field}: ` : '';
-                this.toaster.error(`${field}${msg}`);
-              });
-            } else if (apiError?.errors) {
-              Object.entries(apiError.errors).forEach(
-                ([key, messages]: [string, any]) => {
-                  if (Array.isArray(messages)) {
-                    messages.forEach((msg: string) => {
-                      this.toaster.error(`${key} : ${msg}`);
-                    });
-                  } else {
-                    this.toaster.error(`${key} : ${messages}`);
-                  }
-                },
-              );
-            }
-          },
+          error: () => {},
         });
         break;
 
@@ -394,10 +363,8 @@ export class PatientAllResentSectionComponent implements OnInit {
   }
 
   private showComplaintError(err: any) {
-    const apiError = err?.error;
-    const message =
-      apiError?.message ??
-      (typeof apiError === 'string' && apiError ? apiError : null);
+    const parsed = parseApiError(err);
+    const message = parsed.message;
 
     if (message === 'مقيد') {
       // الموديل أنهى الحوار (إجابات خارج السياق مرتين): اقفل ورجّع المريض يبدأ من جديد.
@@ -413,7 +380,12 @@ export class PatientAllResentSectionComponent implements OnInit {
       return;
     }
 
-    this.toaster.error(message || 'تعذر التواصل مع المساعد الذكي، حاول مرة أخرى.');
+    if (parsed.messages.length > 0) {
+      parsed.messages.forEach((msg) => this.toaster.error(msg));
+      return;
+    }
+
+    this.toaster.error('تعذر التواصل مع المساعد الذكي، حاول مرة أخرى.');
   }
 
   /** رد المستخدم على AI */
@@ -522,13 +494,8 @@ export class PatientAllResentSectionComponent implements OnInit {
           this.sendingRatio = false;
           this.closePopupRating();
         },
-        error: (err) => {
+        error: () => {
           this.sendingRatio = false;
-          const apiError = err?.error;
-          const message =
-            apiError?.message ??
-            (typeof apiError === 'string' && apiError ? apiError : null);
-          this.toaster.error(message || 'تعذر إرسال نسبة التحسن.');
           this.closePopupRating();
         },
       });

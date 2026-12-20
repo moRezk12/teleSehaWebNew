@@ -55,22 +55,15 @@ export class PatientSymptomsSectionComponent {
       this.patientService.receiption(this.patientId, this.text).subscribe({
         next: (res : any) => {
           const speciality = res.data?.speciality;
-          if (!res.success || !speciality?.trim()) {
-            this.toastr.error('تعذر تحديد التخصص المناسب.');
+          if (!speciality?.trim()) {
+            this.toastr.error(res?.message || 'تعذر تحديد التخصص المناسب.');
             return;
           }
           this.speciality = speciality;
           this.sendForm = false;
           this.payNow = true;
         },
-        error: (err) => {
-          // الخطأ كان بيتبلع في الكونسول والمريض فاكر إن حاجة بتحصل.
-          const apiError = err?.error;
-          this.toastr.error(
-            apiError?.message ||
-              (typeof apiError === 'string' && apiError ? apiError : 'تعذر إرسال الأعراض، حاول مرة أخرى.'),
-          );
-        },
+        error: () => {},
       });
     }
   }

@@ -188,7 +188,6 @@ export class DoctorHomePageComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error confirming appointment:', err);
-        this.toaster.error('Failed to confirm appointment');
       }
     });
   }
@@ -202,7 +201,6 @@ export class DoctorHomePageComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error canceling appointment:', err);
-        this.toaster.error('Failed to cancel appointment');
       }
     });
   }
@@ -227,7 +225,6 @@ export class DoctorHomePageComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error starting video meeting:', err);
-        this.toaster.error(err?.error?.message || err?.error || 'تعذر بدء الكشف، حاول مرة أخرى');
       }
     });
   }
@@ -331,32 +328,7 @@ export class DoctorHomePageComponent implements OnInit {
           this.loadTodaysAppointments();
           this.showPopup = false;
         },
-        error: (err) => {
-          const apiError = err?.error;
-          if (apiError?.message) {
-            this.toaster.error(apiError.message);
-          } else if (Array.isArray(apiError?.errors)) {
-            apiError.errors.forEach((errItem: any) => {
-              const msg = errItem?.message || errItem;
-              const field = errItem?.field ? `${errItem.field}: ` : '';
-              this.toaster.error(`${field}${msg}`);
-            });
-          } else if (apiError?.errors) {
-            Object.entries(apiError.errors).forEach(
-              ([key, messages]: [string, any]) => {
-                if (Array.isArray(messages)) {
-                  messages.forEach((msg: string) => {
-                    this.toaster.error(`${key} : ${msg}`);
-                  });
-                } else {
-                  this.toaster.error(`${key} : ${messages}`);
-                }
-              }
-            );
-          } else {
-            this.toaster.error('Failed to reschedule appointment');
-          }
-        },
+        error: () => {},
       });
   }
 

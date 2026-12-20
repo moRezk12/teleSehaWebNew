@@ -89,7 +89,11 @@
           @if (basicInfoForm.get('NationalIdFrontUrl')?.invalid && basicInfoForm.get('NationalIdFrontUrl')?.touched) {
           <div class="text-red-500 text-[12px] font-medium flex items-center gap-1">
             <i class="fa-solid fa-circle-exclamation"></i>
-            National ID (Front) is required
+            @if (basicInfoForm.get('NationalIdFrontUrl')?.errors?.['serverError']) {
+              {{ basicInfoForm.get('NationalIdFrontUrl')?.errors?.['serverError'] }}
+            } @else {
+              National ID (Front) is required
+            }
           </div>
           }
         </div>
@@ -148,7 +152,11 @@
           @if (basicInfoForm.get('NationalIdBackUrl')?.invalid && basicInfoForm.get('NationalIdBackUrl')?.touched) {
           <div class="text-red-500 text-[12px] font-medium flex items-center gap-1">
             <i class="fa-solid fa-circle-exclamation"></i>
-            National ID (Back) is required
+            @if (basicInfoForm.get('NationalIdBackUrl')?.errors?.['serverError']) {
+              {{ basicInfoForm.get('NationalIdBackUrl')?.errors?.['serverError'] }}
+            } @else {
+              National ID (Back) is required
+            }
           </div>
           }
         </div>
@@ -207,7 +215,11 @@
           @if (basicInfoForm.get('BachelorCerificate')?.invalid && basicInfoForm.get('BachelorCerificate')?.touched) {
           <div class="text-red-500 text-[12px] font-medium flex items-center gap-1">
             <i class="fa-solid fa-circle-exclamation"></i>
-            Bachelor Certificate is required
+            @if (basicInfoForm.get('BachelorCerificate')?.errors?.['serverError']) {
+              {{ basicInfoForm.get('BachelorCerificate')?.errors?.['serverError'] }}
+            } @else {
+              Bachelor Certificate is required
+            }
           </div>
           }
         </div>
@@ -266,7 +278,11 @@
           @if (basicInfoForm.get('ExelenceCertificate')?.invalid && basicInfoForm.get('ExelenceCertificate')?.touched) {
           <div class="text-red-500 text-[12px] font-medium flex items-center gap-1">
             <i class="fa-solid fa-circle-exclamation"></i>
-            Internship Certificate is required
+            @if (basicInfoForm.get('ExelenceCertificate')?.errors?.['serverError']) {
+              {{ basicInfoForm.get('ExelenceCertificate')?.errors?.['serverError'] }}
+            } @else {
+              Internship Certificate is required
+            }
           </div>
           }
         </div>
@@ -325,7 +341,11 @@
           @if (basicInfoForm.get('MedicalSyndicateId')?.invalid && basicInfoForm.get('MedicalSyndicateId')?.touched) {
           <div class="text-red-500 text-[12px] font-medium flex items-center gap-1">
             <i class="fa-solid fa-circle-exclamation"></i>
-            Medical Syndicate Card is required
+            @if (basicInfoForm.get('MedicalSyndicateId')?.errors?.['serverError']) {
+              {{ basicInfoForm.get('MedicalSyndicateId')?.errors?.['serverError'] }}
+            } @else {
+              Medical Syndicate Card is required
+            }
           </div>
           }
         </div>
@@ -383,7 +403,11 @@
           @if (basicInfoForm.get('MedicalLicense')?.invalid && basicInfoForm.get('MedicalLicense')?.touched) {
           <div class="text-red-500 text-[12px] font-medium flex items-center gap-1">
             <i class="fa-solid fa-circle-exclamation"></i>
-            Practice License is required
+            @if (basicInfoForm.get('MedicalLicense')?.errors?.['serverError']) {
+              {{ basicInfoForm.get('MedicalLicense')?.errors?.['serverError'] }}
+            } @else {
+              Practice License is required
+            }
           </div>
           }
         </div>
@@ -468,7 +492,11 @@
           @if (basicInfoForm.get('OtherCertificates')?.invalid && basicInfoForm.get('OtherCertificates')?.touched) {
           <div class="text-red-500 text-[12px] font-medium flex items-center gap-1">
             <i class="fa-solid fa-circle-exclamation"></i>
-            Other Certificates error
+            @if (basicInfoForm.get('OtherCertificates')?.errors?.['serverError']) {
+              {{ basicInfoForm.get('OtherCertificates')?.errors?.['serverError'] }}
+            } @else {
+              Other Certificates error
+            }
           </div>
           }
         </div>

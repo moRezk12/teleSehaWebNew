@@ -67,9 +67,7 @@ export class PatientProfileComponent implements OnInit {
 
         this.loadPatientDetails();
       },
-      error: () => {
-        this.toastr.error('Failed to load info lists');
-      },
+      error: () => {},
     });
   }
 
@@ -80,9 +78,7 @@ export class PatientProfileComponent implements OnInit {
         this.dataProfile = res?.data?.patient ?? res?.patient?.data ?? res?.patient ?? res?.data ?? res;
         this.populateForm();
       },
-      error: () => {
-        this.toastr.error('Failed to load profile details');
-      },
+      error: () => {},
     });
   }
 
@@ -264,9 +260,7 @@ export class PatientProfileComponent implements OnInit {
           console.log(res);
           this.toastr.success('Profile updated successfully');
         },
-        error: () => {
-          this.toastr.error('Failed to update profile');
-        },
+        error: () => {},
       });
 
     this.profileForm.disable();

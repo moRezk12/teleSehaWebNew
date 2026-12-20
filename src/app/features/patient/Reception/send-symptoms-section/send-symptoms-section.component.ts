@@ -49,14 +49,7 @@ export class SendSymptomsSectionComponent {
           this.sendForm = false;
           this.payNow = true;
         },
-        error: (err) => {
-          // الخطأ كان بيتبلع في الكونسول والمريض فاكر إن حاجة بتحصل.
-          const apiError = err?.error;
-          this.toastr.error(
-            apiError?.message ||
-              (typeof apiError === 'string' && apiError ? apiError : 'تعذر إرسال الأعراض، حاول مرة أخرى.'),
-          );
-        },
+        error: () => {},
       });
     }
   }

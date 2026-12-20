@@ -67,9 +67,7 @@ export class BasicMedicalHistoryComponent {
         }
         this.setCurrentSection();
       },
-      error: () => {
-        this.toastr.error('Failed to load sections');
-      },
+      error: () => {},
     });
   }
 
@@ -151,34 +149,7 @@ export class BasicMedicalHistoryComponent {
         next: () => {
           this.goNextSection();
         },
-        error: (err) => {
-          const apiError = err?.error;
-
-          if (apiError?.message) {
-            this.toastr.error(apiError.message);
-            return;
-          }
-
-          if (Array.isArray(apiError?.errors)) {
-            apiError.errors.forEach((errItem: any) => {
-              const msg = errItem?.message || errItem;
-              const field = errItem?.field ? `${errItem.field}: ` : '';
-              this.toastr.error(`${field}${msg}`);
-            });
-          } else if (apiError?.errors) {
-            Object.entries(apiError.errors).forEach(
-              ([key, messages]: [string, any]) => {
-                if (Array.isArray(messages)) {
-                  messages.forEach((msg: string) => {
-                    this.toastr.error(`${key} : ${msg}`);
-                  });
-                } else {
-                  this.toastr.error(`${key} : ${messages}`);
-                }
-              },
-            );
-          }
-        },
+        error: () => {},
       });
   }
 

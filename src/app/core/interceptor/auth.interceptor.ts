@@ -6,6 +6,7 @@ import { RefreshTokenService } from '../../shared/services/refresh-token.service
 import { Router } from '@angular/router';
 import { GlobalUserStateService } from '../services/state/global-user-state.service';
 import { LocalstorageService } from '../services/localstorage.service';
+import { isPublicAuthUrl } from '../utils/api-error.utils';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const platformId = inject(PLATFORM_ID);
@@ -15,6 +16,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const localStorageService = inject(LocalstorageService);
 
   const isRefreshRequest = req.url.includes('refresh-login');
+  const isPublicAuth = isPublicAuthUrl(req.url);
 
   let token: string | null = null;
   token = globalUserStateService.accessToken();
@@ -32,6 +34,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       if (
         error.status === 401 &&
         !isRefreshRequest &&
+        !isPublicAuth &&
         isPlatformBrowser(platformId)
       ) {
         const refreshToken = globalUserStateService.refreshToken();

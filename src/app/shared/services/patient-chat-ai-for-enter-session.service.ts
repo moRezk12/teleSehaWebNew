@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Environment } from '../../../environments/environment.development';
 import { IApiResponse } from '../../core/models/api-response';
+import { SKIP_GLOBAL_ERROR_HANDLING } from '../../core/interceptor/global-handler.interceptor';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -24,11 +25,11 @@ export class PatientChatAiForEnterSessionService {
         headers: {
           'Content-Type': 'application/json',
         },
+        context: new HttpContext().set(SKIP_GLOBAL_ERROR_HANDLING, true),
       },
     );
   }
 
-  // CONTINUE complaint
   // CONTINUE complaint
   patientComplaint(text: string, complaintId: string): Observable<IApiResponse<any>> {
     return this.http.post<IApiResponse<any>>(
@@ -38,6 +39,7 @@ export class PatientChatAiForEnterSessionService {
         headers: {
           'Content-Type': 'application/json',
         },
+        context: new HttpContext().set(SKIP_GLOBAL_ERROR_HANDLING, true),
       },
     );
   }

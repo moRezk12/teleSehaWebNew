@@ -71,7 +71,6 @@ export class DoctorViewVideoCallComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error(err);
-        this.toastr.error('فشل تحميل بيانات الجلسة');
         this.router.navigate(['/doctor/home']);
       }
     });

@@ -14,6 +14,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { PatientAppointmentStatus } from '../../../../core/enum/patientAppointmentStatus';
 import { NotificationService } from '../../../patient/service/notification.service';
+import { parseApiError } from '../../../../core/utils/api-error.utils';
 
 @Component({
   selector: 'app-doctor-details-section',
@@ -225,34 +226,7 @@ export class DoctorDetailsSectionComponent implements OnInit {
           };
           this.bookingCompleted = true;
         },
-        error: (err) => {
-          const apiError = err?.error;
-
-          if (apiError?.message) {
-            this.toastr.error(apiError.message);
-            return;
-          }
-
-          if (Array.isArray(apiError?.errors)) {
-            apiError.errors.forEach((errItem: any) => {
-              const msg = errItem?.message || errItem;
-              const field = errItem?.field ? `${errItem.field}: ` : '';
-              this.toastr.error(`${field}${msg}`);
-            });
-          } else if (apiError?.errors) {
-            Object.entries(apiError.errors).forEach(
-              ([key, messages]: [string, any]) => {
-                if (Array.isArray(messages)) {
-                  messages.forEach((msg: string) => {
-                    this.toastr.error(`${key} : ${msg}`);
-                  });
-                } else {
-                  this.toastr.error(`${key} : ${messages}`);
-                }
-              },
-            );
-          }
-        },
+        error: () => {},
       });
   }
 
@@ -400,32 +374,8 @@ export class DoctorDetailsSectionComponent implements OnInit {
             this.bookingLoading = false;
             this.refreshBookingStatus();
           },
-          error: (err) => {
+          error: () => {
             this.bookingLoading = false;
-            const apiError = err?.error;
-            if (apiError?.message) {
-              this.toastr.error(apiError.message);
-              return;
-            }
-            if (Array.isArray(apiError?.errors)) {
-              apiError.errors.forEach((errItem: any) => {
-                const msg = errItem?.message || errItem;
-                const field = errItem?.field ? `${errItem.field}: ` : '';
-                this.toastr.error(`${field}${msg}`);
-              });
-            } else if (apiError?.errors) {
-              Object.entries(apiError.errors).forEach(
-                ([key, messages]: [string, any]) => {
-                  if (Array.isArray(messages)) {
-                    messages.forEach((msg: string) => {
-                      this.toastr.error(`${key} : ${msg}`);
-                    });
-                  } else {
-                    this.toastr.error(`${key} : ${messages}`);
-                  }
-                },
-              );
-            }
           },
         });
         break;
@@ -500,10 +450,8 @@ export class DoctorDetailsSectionComponent implements OnInit {
   }
 
   private showComplaintError(err: any) {
-    const apiError = err?.error;
-    const message =
-      apiError?.message ??
-      (typeof apiError === 'string' && apiError ? apiError : null);
+    const parsed = parseApiError(err);
+    const message = parsed.message;
 
     if (message === 'مقيد') {
       this.toastr.warning('تم إنهاء المحادثة — برجاء المحاولة مرة أخرى بوصف واضح للشكوى.');
@@ -517,7 +465,12 @@ export class DoctorDetailsSectionComponent implements OnInit {
       return;
     }
 
-    this.toastr.error(message || 'تعذر التواصل مع المساعد الذكي، حاول مرة أخرى.');
+    if (parsed.messages.length > 0) {
+      parsed.messages.forEach((msg) => this.toastr.error(msg));
+      return;
+    }
+
+    this.toastr.error('تعذر التواصل مع المساعد الذكي، حاول مرة أخرى.');
   }
 
   sendAnswer() {

@@ -15,6 +15,7 @@ import { ToastrService } from 'ngx-toastr';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { exportReportToPdf } from '../../../../shared/utils/pdf-exporter';
+import { getApiErrorMessage } from '../../../../core/utils/api-error.utils';
 
 @Component({
   selector: 'app-patient-view-video-call',
@@ -152,7 +153,6 @@ export class PatientViewVideoCallComponent implements OnInit {
       },
       error: (err) => {
         console.error(err);
-        this.toastr.error('فشل تحميل بيانات الجلسة');
         this.router.navigate(['/patient/home']);
       },
     });
@@ -299,48 +299,12 @@ export class PatientViewVideoCallComponent implements OnInit {
         this.refreshReports(true);
       },
       error: (err) => {
-        const apiError = err?.error;
-
-        // BadRequest بيرجع نص مباشر مش {message}: من غير الفرع ده الرسالة كانت
-        // بتضيع/تظهر مبتورة. لو الجلسة متقيّمة بالفعل كمّل للتقارير بدل ما نحبس المريض.
-        const message =
-          apiError?.message ??
-          (typeof apiError === 'string' && apiError ? apiError : null);
-
-        if (message) {
-          this.toastr.error(message);
-          if (message.includes('بالفعل')) {
-            this.showPopupRating = false;
-            this.openPopupPrescription();
-          }
-          return;
+        const message = getApiErrorMessage(err);
+        // لو الجلسة متقيّمة بالفعل كمّل للتقارير بدل ما نحبس المريض.
+        if (message?.includes('بالفعل')) {
+          this.showPopupRating = false;
+          this.openPopupPrescription();
         }
-
-        if (Array.isArray(apiError?.errors)) {
-          apiError.errors.forEach((errItem: any) => {
-            const msg = errItem?.message || errItem;
-            const field = errItem?.field ? `${errItem.field}: ` : '';
-            this.toastr.error(`${field}${msg}`);
-          });
-          return;
-        }
-
-        if (apiError?.errors) {
-          Object.entries(apiError.errors).forEach(
-            ([key, messages]: [string, any]) => {
-              if (Array.isArray(messages)) {
-                messages.forEach((msg: string) => {
-                  this.toastr.error(`${key} : ${msg}`);
-                });
-              } else {
-                this.toastr.error(`${key} : ${messages}`);
-              }
-            },
-          );
-          return;
-        }
-
-        this.toastr.error('تعذر إرسال التقييم، حاول مرة أخرى.');
       },
     });
   }

@@ -5,14 +5,14 @@ import { LocalstorageService } from '../../../../core/services/localstorage.serv
 import { CommonModule } from '@angular/common';
 import { BookingSessionComponent } from '../../../../shared/components/booking-session/booking-session.component';
 import { PatientAppointmentStatus } from '../../../../core/enum/patientAppointmentStatus';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { TranslateModule } from '@ngx-translate/core';
 import { NotificationService } from '../../../patient/service/notification.service';
 
 @Component({
   selector: 'app-doctor-todays-appointments-section',
-  imports: [CommonModule, BookingSessionComponent, TranslateModule],
+  imports: [CommonModule, BookingSessionComponent, TranslateModule, RouterLink],
   templateUrl: './doctor-todays-appointments-section.component.html',
   styleUrl: './doctor-todays-appointments-section.component.css',
 })
@@ -101,12 +101,7 @@ export class DoctorTodaysAppointmentsSectionComponent implements OnInit {
         this.loadTodaysAppointments();
       },
       error: (err) => {
-        // رفض الإلغاء كان بيتبلع في صمت والطبيب فاكر إن الموعد اتلغى.
-        const apiError = err?.error;
-        this.toaster.error(
-          apiError?.message ||
-            (typeof apiError === 'string' && apiError ? apiError : 'تعذر إلغاء الموعد.'),
-        );
+        console.error('Error canceling appointment:', err);
       },
     });
   }
@@ -140,7 +135,6 @@ export class DoctorTodaysAppointmentsSectionComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error starting video meeting:', err);
-        this.toaster.error(err?.error?.message || err?.error || 'تعذر بدء الكشف، حاول مرة أخرى');
       },
     });
   }
@@ -226,34 +220,7 @@ export class DoctorTodaysAppointmentsSectionComponent implements OnInit {
           this.loadTodaysAppointments();
           this.showPopup = false;
         },
-        error: (err) => {
-          const apiError = err?.error;
-
-          if (apiError?.message) {
-            this.toaster.error(apiError.message);
-            return;
-          }
-
-          if (Array.isArray(apiError?.errors)) {
-            apiError.errors.forEach((errItem: any) => {
-              const msg = errItem?.message || errItem;
-              const field = errItem?.field ? `${errItem.field}: ` : '';
-              this.toaster.error(`${field}${msg}`);
-            });
-          } else if (apiError?.errors) {
-            Object.entries(apiError.errors).forEach(
-              ([key, messages]: [string, any]) => {
-                if (Array.isArray(messages)) {
-                  messages.forEach((msg: string) => {
-                    this.toaster.error(`${key} : ${msg}`);
-                  });
-                } else {
-                  this.toaster.error(`${key} : ${messages}`);
-                }
-              },
-            );
-          }
-        },
+        error: () => {},
       });
   }
 

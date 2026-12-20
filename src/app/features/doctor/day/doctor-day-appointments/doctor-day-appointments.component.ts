@@ -109,12 +109,7 @@ export class DoctorDayAppointmentsComponent {
         this.getAppointmentsDay();
       },
       error: (err) => {
-        // رفض الإلغاء كان بيتبلع في صمت والطبيب فاكر إن الموعد اتلغى.
-        const apiError = err?.error;
-        this.toaster.error(
-          apiError?.message ||
-            (typeof apiError === 'string' && apiError ? apiError : 'تعذر إلغاء الموعد.'),
-        );
+        console.error('Error canceling appointment:', err);
       },
     });
   }
@@ -150,7 +145,6 @@ export class DoctorDayAppointmentsComponent {
       },
       error: (err) => {
         console.error('Error starting video meeting:', err);
-        this.toaster.error(err?.error?.message || err?.error || 'تعذر بدء الكشف، حاول مرة أخرى');
       },
     });
   }

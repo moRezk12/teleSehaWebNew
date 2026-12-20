@@ -94,13 +94,7 @@ export class DoctorMeetingVideoCallComponent implements OnDestroy {
             this.openAgoraVideo();
           },
           error: (err) => {
-            // فشل إصدار التوكن كان بيتبلع والطبيب يفضل على "في انتظار المشارك" للأبد.
             console.error('RTC token failed:', err);
-            const apiError = err?.error;
-            this.toaster.error(
-              apiError?.message ||
-                (typeof apiError === 'string' && apiError ? apiError : 'تعذر الاتصال بالمكالمة، أعد تحميل الصفحة.'),
-            );
           },
         });
     }
@@ -305,11 +299,6 @@ export class DoctorMeetingVideoCallComponent implements OnDestroy {
       error: (err) => {
         console.error(err);
         this.isClosing = false;
-        const apiError = err?.error;
-        this.toaster.error(
-          apiError?.message ||
-            (typeof apiError === 'string' && apiError ? apiError : 'تعذر إنهاء الكشف، حاول مرة أخرى'),
-        );
       },
     });
   }

@@ -8,10 +8,10 @@
       <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
         <!-- Doctor Image -->
         <div class="relative flex-shrink-0">
-          <img 
-            [src]="data?.imageUrl || 'assets/images/Group 76674.png'" 
+          <img
+            [src]="data?.imageUrl || 'assets/images/Group 76674.png'"
             class="w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 rounded-3xl object-cover border-4 border-slate-50 shadow-md"
-            loading="lazy" 
+            loading="lazy"
             alt="doctor profile image"
           />
           <div class="absolute -bottom-2 -right-2 bg-emerald-500 border-4 border-white w-6 h-6 rounded-full" title="Online"></div>
@@ -50,7 +50,7 @@
                 {{ data?.price }} EGP
               </span>
             </div>
-            
+
             <div class="bg-teal-50/50 border border-teal-100/50 rounded-2xl p-4 flex flex-col justify-center">
               <span class="text-slate-400 text-xs font-bold uppercase tracking-wider block">
                 {{ 'doctorsList.followUpFee' | translate }}
@@ -83,7 +83,7 @@
         <i class="fa-solid fa-circle-info text-(--primary-color) text-lg sm:text-xl"></i>
         {{ 'doctorsList.information' | translate }}
       </h3>
-      
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <!-- Address -->
         <div class="lg:col-span-4 space-y-3">
@@ -163,7 +163,7 @@
         <span class="w-1.5 h-6 bg-(--primary-color) rounded-full"></span>
         {{ 'doctorsList.qualifications' | translate }}
       </h3>
-      
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- University -->
         <div class="bg-white border border-slate-100 rounded-3xl p-6 md:p-8 flex items-start gap-4">
@@ -300,7 +300,7 @@
 <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
   <div class="bg-white rounded-3xl shadow-2xl p-6 md:p-8 text-center w-full max-w-2xl max-h-[90vh] overflow-y-auto no-scrollbar relative animate-scale-up border border-slate-100">
     <!-- Close button -->
-    <button 
+    <button
       (click)="bookingCompleted ? closePostBooking() : showPopup = false"
       class="absolute top-4 right-4 rtl:left-4 rtl:right-auto text-slate-400 hover:text-slate-600 transition-colors w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center cursor-pointer"
     >
@@ -321,12 +321,12 @@
     <!-- Date selector timeline -->
     <div class="mb-8 flex gap-3 overflow-x-auto no-scrollbar py-3 px-1 scroll-smooth">
       @for (day of uniqueDays; track $index) {
-      <button 
-        (click)="selectDay(day.date)" 
+      <button
+        (click)="selectDay(day.date)"
         [ngClass]="selectedDate === day.date ? 'bg-(--primary-color) text-white shadow-md shadow-blue-500/20' : 'bg-white text-slate-700 border-slate-200/80 hover:bg-slate-50'"
         class="flex-shrink-0 min-w-[100px] border rounded-2xl p-3 text-center cursor-pointer transition-all duration-300"
       >
-        <h4 
+        <h4
           [ngClass]="selectedDate === day.date ? 'text-blue-100' : 'text-slate-400'"
           class="text-xs font-bold tracking-wide uppercase"
         >
@@ -349,8 +349,8 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
       @for (session of getSessionsByDate(); track $index) {
-      <button 
-        (click)="selectSession(session.sessionId)" 
+      <button
+        (click)="selectSession(session.sessionId)"
         [ngClass]="selectedSessionId === session.sessionId ? 'bg-(--primary-color) text-white shadow-md shadow-blue-500/20 border-transparent' : 'bg-blue-50/50 text-slate-700 border-blue-100/50 hover:bg-blue-50/80'"
         class="border rounded-2xl py-4 px-6 text-center cursor-pointer transition-all duration-300 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2"
       >
@@ -362,7 +362,7 @@
 
     <!-- Confirm button -->
     <div class="flex flex-col sm:flex-row justify-center gap-4">
-      <button 
+      <button
         (click)="bookingSession()"
         class="ts-btn-primary w-full sm:w-auto sm:min-w-[16rem] px-6 py-4 text-base font-bold shadow-lg shadow-blue-500/25 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer whitespace-nowrap"
       >
@@ -413,10 +413,10 @@
         </h4>
 
         <div class="flex items-center gap-4">
-          <img 
-            [src]="activeBooking?.doctorCard?.imageUrl || data?.imageUrl || 'assets/images/Group 76674.png'" 
+          <img
+            [src]="activeBooking?.doctorCard?.imageUrl || data?.imageUrl || 'assets/images/Group 76674.png'"
             class="w-14 h-14 rounded-xl object-cover border-2 border-white shadow-sm"
-            loading="lazy" 
+            loading="lazy"
             alt="doctor"
           />
           <div class="text-left rtl:text-right">
@@ -454,8 +454,8 @@
 
       <!-- Action Button (same styling as bookings page) -->
       <div class="flex flex-col items-center gap-3">
-        <button 
-          [ngClass]="getPostBookingButtonColor()" 
+        <button
+          [ngClass]="getPostBookingButtonColor()"
           [disabled]="isPostBookingDisabled() || bookingLoading"
           (click)="handlePostBookingAction()"
           class="w-full sm:w-auto sm:min-w-[16rem] px-6 py-4 rounded-full text-base font-bold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
@@ -467,7 +467,7 @@
         </button>
 
         <!-- Continue Later link -->
-        <button 
+        <button
           (click)="closePostBooking()"
           class="text-slate-400 hover:text-slate-600 text-sm font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
         >
@@ -486,13 +486,13 @@
 <!-- Chat AI Triage Modal (Post-Booking) -->
 @if(showPostBookingChatAI){
 <div class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
-  <div 
-    (click)="$event.stopPropagation()" 
-    class="bg-white rounded-3xl shadow-2xl relative w-full max-w-lg p-6 md:p-8 border border-slate-100 animate-scale-up"
+  <div
+    (click)="$event.stopPropagation()"
+    class="bg-white rounded-3xl shadow-2xl relative w-[98%] md:w-[60%] lg:w-[50%]  p-6 md:p-8 border border-slate-100 animate-scale-up"
   >
     <!-- Close button -->
-    <button 
-      (click)="closePostBookingChatAI()" 
+    <button
+      (click)="closePostBookingChatAI()"
       class="absolute top-4 right-4 rtl:left-4 rtl:right-auto text-slate-400 hover:text-slate-600 transition-colors w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center cursor-pointer"
     >
       <i class="fa-solid fa-xmark text-base"></i>
@@ -522,15 +522,15 @@
 
     <!-- User Input -->
     <div class="relative flex items-center mt-4">
-      <input 
-        [(ngModel)]="firstComplaintText" 
-        type="text" 
+      <input
+        [(ngModel)]="firstComplaintText"
+        type="text"
         placeholder="{{ 'patientBooking.complaintInputPlaceholder' | translate }}"
         class="ts-input pl-4 pr-12 py-3.5 !rounded-2xl"
         (keyup.enter)="startComplaint()"
       />
-      <button 
-        (click)="startComplaint()" 
+      <button
+        (click)="startComplaint()"
         class="absolute right-3 rtl:left-3 rtl:right-auto text-(--primary-color) hover:text-[#005F8A] transition-colors p-2 cursor-pointer"
       >
         <i class="fa-solid fa-paper-plane text-base"></i>
@@ -557,13 +557,13 @@
       @if(aiQuestion?.contentType === 'McqQuestion'){
       <div class="space-y-2.5 flex flex-col items-end w-full">
         @for(choice of aiQuestion.choicesList; track choice){
-        <button 
-          (click)="toggleChoice(choice)" 
+        <button
+          (click)="toggleChoice(choice)"
           [ngClass]="selectedChoices.includes(choice) ? 'border-(--primary-color) bg-blue-50/50 text-(--primary-color)' : 'border-slate-100 hover:bg-slate-50 text-slate-700 bg-white'"
           class="w-full sm:w-[85%] flex justify-between items-center border rounded-2xl px-4 py-3 cursor-pointer text-sm font-bold transition-all duration-200 text-left rtl:text-right"
         >
           <span>{{ choice }}</span>
-          <div 
+          <div
             class="w-5 h-5 rounded border border-slate-300 flex items-center justify-center transition-all"
             [ngClass]="selectedChoices.includes(choice) ? 'bg-(--primary-color) border-transparent text-white' : 'bg-white'"
           >
@@ -577,13 +577,13 @@
       <!-- Yes/No Question Input -->
       @if(aiQuestion?.contentType === 'yesOrNo'){
       <div class="space-y-2.5 flex flex-col items-end w-full">
-        <button 
-          (click)="yesOrNoAnswer = true" 
+        <button
+          (click)="yesOrNoAnswer = true"
           [ngClass]="yesOrNoAnswer === true ? 'border-(--primary-color) bg-blue-50/50 text-(--primary-color)' : 'border-slate-100 hover:bg-slate-50 text-slate-700 bg-white'"
           class="w-full sm:w-[60%] flex justify-between items-center border rounded-2xl px-4 py-3 cursor-pointer text-sm font-bold transition-all duration-200"
         >
           <span>{{ 'patientBooking.yes' | translate }}</span>
-          <div 
+          <div
             class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center"
             [ngClass]="yesOrNoAnswer === true ? 'border-(--primary-color) bg-(--primary-color) text-white' : 'bg-white'"
           >
@@ -591,13 +591,13 @@
           </div>
         </button>
 
-        <button 
-          (click)="yesOrNoAnswer = false" 
+        <button
+          (click)="yesOrNoAnswer = false"
           [ngClass]="yesOrNoAnswer === false ? 'border-(--primary-color) bg-blue-50/50 text-(--primary-color)' : 'border-slate-100 hover:bg-slate-50 text-slate-700 bg-white'"
           class="w-full sm:w-[60%] flex justify-between items-center border rounded-2xl px-4 py-3 cursor-pointer text-sm font-bold transition-all duration-200"
         >
           <span>{{ 'patientBooking.no' | translate }}</span>
-          <div 
+          <div
             class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center"
             [ngClass]="yesOrNoAnswer === false ? 'border-(--primary-color) bg-(--primary-color) text-white' : 'bg-white'"
           >
@@ -610,15 +610,15 @@
       <!-- Free Text Question Input -->
       @if(aiQuestion?.contentType === 'question'){
       <div class="relative flex items-center mt-4 w-full">
-        <input 
-          [(ngModel)]="textAnswer" 
-          type="text" 
+        <input
+          [(ngModel)]="textAnswer"
+          type="text"
           placeholder="{{ 'patientBooking.answerInputPlaceholder' | translate }}"
           class="ts-input pl-4 pr-12 py-3.5 !rounded-2xl"
           (keyup.enter)="sendAnswer()"
         />
-        <button 
-          (click)="sendAnswer()" 
+        <button
+          (click)="sendAnswer()"
           class="absolute right-3 rtl:left-3 rtl:right-auto text-(--primary-color) hover:text-[#005F8A] transition-colors p-2 cursor-pointer"
         >
           <i class="fa-solid fa-paper-plane text-base"></i>
@@ -641,9 +641,9 @@
       <!-- Submit CTA (for Multi-choice / Yes-No modes) -->
       @if(aiQuestion?.contentType !== 'report' && aiQuestion?.contentType !== 'question'){
       <div class="flex justify-center pt-2">
-        <button 
-          [disabled]="loading" 
-          (click)="sendAnswer()" 
+        <button
+          [disabled]="loading"
+          (click)="sendAnswer()"
           class="ts-btn-primary w-full sm:w-auto sm:min-w-[16rem] px-6 py-3.5 font-bold shadow-md shadow-blue-500/10 hover:shadow-lg disabled:opacity-50 transition-all cursor-pointer whitespace-nowrap"
         >
           <span *ngIf="loading">

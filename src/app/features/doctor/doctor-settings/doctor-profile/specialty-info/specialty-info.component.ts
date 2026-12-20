@@ -153,9 +153,7 @@ export class SpecialtyInfoComponent implements OnInit {
         }));
         this.loadDoctorDetails();
       },
-      error: () => {
-        this.toastr.error('Failed to load info lists');
-      },
+      error: () => {},
     });
   }
 
@@ -190,9 +188,7 @@ export class SpecialtyInfoComponent implements OnInit {
           this.imagePreview = this.dataProfile.imageUrl;
         }
       },
-      error: () => {
-        this.toastr.error('Failed to load doctor info');
-      },
+      error: () => {},
     });
   }
 
@@ -257,7 +253,6 @@ export class SpecialtyInfoComponent implements OnInit {
           this.basicInfoForm.disable();
         },
         error: () => {
-          this.toastr.error('Failed to update doctor info');
           this.showBtnSave.set(false);
           this.basicInfoForm.disable();
         },

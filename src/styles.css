@@ -1390,3 +1390,16 @@ section {
   }
 }
 
+/* Ensure Arabic/English API error messages inside ngx-toastr render cleanly */
+.toast-container .ngx-toastr {
+  font-family: 'Tajawal', 'Nunito Sans', sans-serif !important;
+}
+
+.toast-container .ngx-toastr .toast-message,
+.toast-container .ngx-toastr .toast-title {
+  unicode-bidi: plaintext;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+

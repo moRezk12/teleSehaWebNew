@@ -17,6 +17,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { GlobalUserStateService } from '../../../../core/services/state/global-user-state.service';
 import { DoctorRegistrationStateService } from '../../../../core/services/state/doctor-registration-state.service';
+import { isSilentNoDataMessage, parseApiError } from '../../../../core/utils/api-error.utils';
 
 export function capacityValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -153,32 +154,10 @@ export class NonRecurringAppointmentsComponent implements OnInit {
         this.schedules = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
       },
       error: (err) => {
-        const apiError = err?.error;
-
-        if (apiError?.message) {
-          this.toastr.error(apiError.message);
-          return;
-        }
-
-        if (Array.isArray(apiError?.errors)) {
-          apiError.errors.forEach((errItem: any) => {
-            const msg = errItem?.message || errItem;
-            const field = errItem?.field ? `${errItem.field}: ` : '';
-            this.toastr.error(`${field}${msg}`);
-          });
-        } else if (apiError?.errors) {
-          Object.entries(apiError.errors).forEach(
-            ([key, messages]: [string, any]) => {
-              if (Array.isArray(messages)) {
-                messages.forEach((msg: string) => {
-                  this.toastr.error(`${key} : ${msg}`);
-                });
-              } else {
-                this.toastr.error(`${key} : ${messages}`);
-              }
-            },
-          );
-        }
+        const parsed = parseApiError(err);
+        parsed.messages
+          .filter((msg) => !isSilentNoDataMessage(msg))
+          .forEach((msg) => this.toastr.error(msg));
       },
     });
   }
@@ -254,34 +233,7 @@ export class NonRecurringAppointmentsComponent implements OnInit {
             this.sessionId = undefined!;
             this.form.reset();
           },
-          error: (err) => {
-            const apiError = err?.error;
-
-            if (apiError?.message) {
-              this.toastr.error(apiError.message);
-              return;
-            }
-
-            if (Array.isArray(apiError?.errors)) {
-              apiError.errors.forEach((errItem: any) => {
-                const msg = errItem?.message || errItem;
-                const field = errItem?.field ? `${errItem.field}: ` : '';
-                this.toastr.error(`${field}${msg}`);
-              });
-            } else if (apiError?.errors) {
-              Object.entries(apiError.errors).forEach(
-                ([key, messages]: [string, any]) => {
-                  if (Array.isArray(messages)) {
-                    messages.forEach((msg: string) => {
-                      this.toastr.error(`${key} : ${msg}`);
-                    });
-                  } else {
-                    this.toastr.error(`${key} : ${messages}`);
-                  }
-                },
-              );
-            }
-          },
+          error: () => {},
         });
     } else {
       this.doctorAuthService.createDoctorSession(body).subscribe({
@@ -290,34 +242,7 @@ export class NonRecurringAppointmentsComponent implements OnInit {
           this.loadDoctorSession();
           this.form.reset();
         },
-        error: (err) => {
-          const apiError = err?.error;
-
-          if (apiError?.message) {
-            this.toastr.error(apiError.message);
-            return;
-          }
-
-          if (Array.isArray(apiError?.errors)) {
-            apiError.errors.forEach((errItem: any) => {
-              const msg = errItem?.message || errItem;
-              const field = errItem?.field ? `${errItem.field}: ` : '';
-              this.toastr.error(`${field}${msg}`);
-            });
-          } else if (apiError?.errors) {
-            Object.entries(apiError.errors).forEach(
-              ([key, messages]: [string, any]) => {
-                if (Array.isArray(messages)) {
-                  messages.forEach((msg: string) => {
-                    this.toastr.error(`${key} : ${msg}`);
-                  });
-                } else {
-                  this.toastr.error(`${key} : ${messages}`);
-                }
-              },
-            );
-          }
-        },
+        error: () => {},
       });
     }
   }
@@ -373,34 +298,7 @@ export class NonRecurringAppointmentsComponent implements OnInit {
         console.log(res);
         this.loadDoctorSession();
       },
-      error: (err) => {
-        const apiError = err?.error;
-
-        if (apiError?.message) {
-          this.toastr.error(apiError.message);
-          return;
-        }
-
-        if (Array.isArray(apiError?.errors)) {
-          apiError.errors.forEach((errItem: any) => {
-            const msg = errItem?.message || errItem;
-            const field = errItem?.field ? `${errItem.field}: ` : '';
-            this.toastr.error(`${field}${msg}`);
-          });
-        } else if (apiError?.errors) {
-          Object.entries(apiError.errors).forEach(
-            ([key, messages]: [string, any]) => {
-              if (Array.isArray(messages)) {
-                messages.forEach((msg: string) => {
-                  this.toastr.error(`${key} : ${msg}`);
-                });
-              } else {
-                this.toastr.error(`${key} : ${messages}`);
-              }
-            },
-          );
-        }
-      },
+      error: () => {},
     });
   }
 

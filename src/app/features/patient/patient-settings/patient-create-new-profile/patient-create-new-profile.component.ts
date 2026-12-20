@@ -125,9 +125,7 @@ export class PatientCreateNewProfileComponent implements OnInit {
         this.sections = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
         this.setCurrentSection();
       },
-      error: () => {
-        this.toastr.error('Failed to load sections');
-      },
+      error: () => {},
     });
   }
 
@@ -214,9 +212,7 @@ export class PatientCreateNewProfileComponent implements OnInit {
         next: () => {
           this.goNextSection();
         },
-        error: () => {
-          this.toastr.error('Save failed');
-        },
+        error: () => {},
       });
   }
 
@@ -301,9 +297,7 @@ export class PatientCreateNewProfileComponent implements OnInit {
           return item.titleAr || item.titleEn || item.nameAr || item.nameEn || item.name || item.title || '';
         }).filter(Boolean);
       },
-      error: () => {
-        this.toastr.error('Failed to load info lists');
-      },
+      error: () => {},
     });
   }
 

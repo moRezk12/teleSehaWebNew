@@ -214,13 +214,7 @@ export class AddEditPrescriptionComponent implements OnInit {
         this.toastr.success('تم حفظ الروشتة بنجاح');
         this.closePrescription.emit();
       },
-      error: (err) => {
-        const apiError = err?.error;
-        this.toastr.error(
-          apiError?.message ||
-            (typeof apiError === 'string' && apiError ? apiError : 'تعذر حفظ الروشتة'),
-        );
-      },
+      error: () => {},
     });
   }
 }

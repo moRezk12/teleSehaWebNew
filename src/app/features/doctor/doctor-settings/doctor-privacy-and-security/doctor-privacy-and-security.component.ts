@@ -67,9 +67,7 @@ export class DoctorPrivacyAndSecurityComponent {
           mobile: this.dataProfile?.mobile,
         });
       },
-      error: () => {
-        this.toastr.error('Failed to load info lists');
-      },
+      error: () => {},
     });
   }
 
@@ -94,9 +92,7 @@ export class DoctorPrivacyAndSecurityComponent {
             );
             this.showOtpForm = true;
           },
-          error: () => {
-            this.toastr.error('Failed to update mobile number');
-          },
+          error: () => {},
         });
     }
 
@@ -173,9 +169,7 @@ export class DoctorPrivacyAndSecurityComponent {
         this.toastr.success('Mobile number verified successfully');
         this.loadPatientDetails();
       },
-      error: () => {
-        this.toastr.error('Failed to verify mobile number');
-      },
+      error: () => {},
     });
 
     this.showOtpForm = false;

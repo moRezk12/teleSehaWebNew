@@ -10,6 +10,7 @@ import { ToastrService } from 'ngx-toastr';
 import { LocalstorageService } from '../../../../../core/services/localstorage.service';
 import { CommonModule } from '@angular/common';
 import { DoctorAuthService } from '../../../service/doctor-auth.service';
+import { getApiErrorMessage, parseApiError } from '../../../../../core/utils/api-error.utils';
 
 @Component({
   selector: 'app-certificates-info',
@@ -127,8 +128,9 @@ export class CertificatesInfoComponent implements OnInit {
         }
         this.basicInfoForm.disable();
       },
-      error: () => {
-        this.toastr.error('Failed to load certificates');
+      error: (err) => {
+        const msg = getApiErrorMessage(err, 'Failed to load certificates');
+        if (msg) this.toastr.error(msg);
         this.basicInfoForm.disable();
       }
     });
@@ -328,19 +330,33 @@ export class CertificatesInfoComponent implements OnInit {
       },
       error: (err: any) => {
         this.isLoading = false;
-        if (err?.error?.errors) {
-          const apiErrors = err.error.errors;
-          Object.keys(apiErrors).forEach(key => {
-            apiErrors[key].forEach((msg: string) => {
-              this.toastr.error(`${key}: ${msg}`, 'Error');
-            });
+        const parsed = parseApiError(err);
 
-            const control = this.basicInfoForm.get(key);
-            if (control) {
-              control.setErrors({ serverError: apiErrors[key][0] });
-              control.markAsTouched();
-            }
-          });
+        for (const [key, msg] of Object.entries(parsed.fieldErrors)) {
+          const exactControl = this.basicInfoForm.get(key);
+          if (exactControl) {
+            exactControl.setErrors({ serverError: msg });
+            exactControl.markAsTouched();
+            continue;
+          }
+
+          const lowerKey = key.toLowerCase();
+          const matchedName = Object.keys(this.basicInfoForm.controls).find(
+            (ctrlKey) => ctrlKey.toLowerCase() === lowerKey,
+          );
+          if (matchedName) {
+            const ctrl = this.basicInfoForm.get(matchedName);
+            ctrl?.setErrors({ serverError: msg });
+            ctrl?.markAsTouched();
+          } else if (lowerKey.startsWith('othercertificates')) {
+            const otherControl = this.basicInfoForm.get('OtherCertificates');
+            otherControl?.setErrors({ serverError: msg });
+            otherControl?.markAsTouched();
+          }
+        }
+
+        if (parsed.messages.length > 0) {
+          parsed.messages.forEach((msg) => this.toastr.error(msg));
         } else {
           this.toastr.error('Failed to update certificates');
         }

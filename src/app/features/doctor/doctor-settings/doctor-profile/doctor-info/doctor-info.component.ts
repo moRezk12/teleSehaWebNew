@@ -82,9 +82,7 @@ export class DoctorInfoComponent implements OnInit {
         this.listenToChanges();
         this.loadDoctorDetails();
       },
-      error: () => {
-        this.toastr.error('Failed to load info lists');
-      },
+      error: () => {},
     });
   }
 
@@ -94,9 +92,7 @@ export class DoctorInfoComponent implements OnInit {
         this.University = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
         this.loadInfoLists();
       },
-      error: () => {
-        this.toastr.error('Failed to load info lists');
-      },
+      error: () => {},
     });
   }
 
@@ -218,9 +214,7 @@ export class DoctorInfoComponent implements OnInit {
           this.imagePreview = profile.imageUrl;
         }
       },
-      error: () => {
-        this.toastr.error('Failed to load doctor info');
-      },
+      error: () => {},
     });
   }
   onFileSelected(event: Event) {
@@ -276,9 +270,7 @@ export class DoctorInfoComponent implements OnInit {
         this.showBtnSave.set(false);
         this.basicInfoForm.disable({ emitEvent: false });
       },
-      error: () => {
-        this.toastr.error('Failed to update doctor info');
-      },
+      error: () => {},
     });
   }
 

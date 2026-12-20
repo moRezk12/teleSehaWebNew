@@ -22,6 +22,7 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
+import { parseApiError } from '../../../core/utils/api-error.utils';
 
 @Component({
   selector: 'app-booking-session',
@@ -216,32 +217,7 @@ export class BookingSessionComponent implements OnChanges {
               });
           }
         },
-        error: (err) => {
-          const apiError = err?.error;
-          if (apiError?.message) {
-            this.toastr.error(apiError.message);
-            return;
-          }
-          if (Array.isArray(apiError?.errors)) {
-            apiError.errors.forEach((errItem: any) => {
-              const msg = errItem?.message || errItem;
-              const field = errItem?.field ? `${errItem.field}: ` : '';
-              this.toastr.error(`${field}${msg}`);
-            });
-          } else if (apiError?.errors) {
-            Object.entries(apiError.errors).forEach(
-              ([key, messages]: [string, any]) => {
-                if (Array.isArray(messages)) {
-                  messages.forEach((msg: string) => {
-                    this.toastr.error(`${key} : ${msg}`);
-                  });
-                } else {
-                  this.toastr.error(`${key} : ${messages}`);
-                }
-              },
-            );
-          }
-        },
+        error: () => {},
       });
   }
 
@@ -329,32 +305,8 @@ export class BookingSessionComponent implements OnChanges {
             this.bookingLoading = false;
             this.refreshBookingStatus();
           },
-          error: (err) => {
+          error: () => {
             this.bookingLoading = false;
-            const apiError = err?.error;
-            if (apiError?.message) {
-              this.toastr.error(apiError.message);
-              return;
-            }
-            if (Array.isArray(apiError?.errors)) {
-              apiError.errors.forEach((errItem: any) => {
-                const msg = errItem?.message || errItem;
-                const field = errItem?.field ? `${errItem.field}: ` : '';
-                this.toastr.error(`${field}${msg}`);
-              });
-            } else if (apiError?.errors) {
-              Object.entries(apiError.errors).forEach(
-                ([key, messages]: [string, any]) => {
-                  if (Array.isArray(messages)) {
-                    messages.forEach((msg: string) => {
-                      this.toastr.error(`${key} : ${msg}`);
-                    });
-                  } else {
-                    this.toastr.error(`${key} : ${messages}`);
-                  }
-                },
-              );
-            }
           },
         });
         break;
@@ -416,13 +368,8 @@ export class BookingSessionComponent implements OnChanges {
         this.closeCancelModal();
         this.closeModal();
       },
-      error: (err) => {
+      error: () => {
         this.cancelingBooking = false;
-        const apiError = err?.error;
-        this.toastr.error(
-          apiError?.message ||
-            (typeof apiError === 'string' && apiError ? apiError : 'تعذر إلغاء الحجز.'),
-        );
       },
     });
   }
@@ -478,10 +425,8 @@ export class BookingSessionComponent implements OnChanges {
   }
 
   private showComplaintError(err: any) {
-    const apiError = err?.error;
-    const message =
-      apiError?.message ??
-      (typeof apiError === 'string' && apiError ? apiError : null);
+    const parsed = parseApiError(err);
+    const message = parsed.message;
 
     if (message === 'مقيد') {
       this.toastr.warning('تم إنهاء المحادثة — برجاء المحاولة مرة أخرى بوصف واضح للشكوى.');
@@ -495,7 +440,12 @@ export class BookingSessionComponent implements OnChanges {
       return;
     }
 
-    this.toastr.error(message || 'تعذر التواصل مع المساعد الذكي، حاول مرة أخرى.');
+    if (parsed.messages.length > 0) {
+      parsed.messages.forEach((msg) => this.toastr.error(msg));
+      return;
+    }
+
+    this.toastr.error('تعذر التواصل مع المساعد الذكي، حاول مرة أخرى.');
   }
 
   sendAnswer() {

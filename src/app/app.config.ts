@@ -36,8 +36,8 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       withInterceptors([
         loadingInterceptor,
-        authInterceptor,
-        globalHandlerInterceptor
+        globalHandlerInterceptor,
+        authInterceptor
       ])
     ),
     // PrimeNG modules

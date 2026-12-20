@@ -183,13 +183,7 @@ export class AddEditLabtestComponent implements OnInit {
         this.toastr.success('تم حفظ طلب التحاليل بنجاح');
         this.closeLab.emit();
       },
-      error: (err) => {
-        const apiError = err?.error;
-        this.toastr.error(
-          apiError?.message ||
-            (typeof apiError === 'string' && apiError ? apiError : 'تعذر حفظ طلب التحاليل'),
-        );
-      },
+      error: () => {},
     });
   }
 }

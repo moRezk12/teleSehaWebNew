@@ -58,9 +58,7 @@ export class PatientMedicalHistoryComponent {
         this.sections = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
         this.setCurrentSection();
       },
-      error: () => {
-        this.toastr.error('Failed to load sections');
-      },
+      error: () => {},
     });
   }
 
@@ -147,9 +145,7 @@ export class PatientMedicalHistoryComponent {
         next: () => {
           this.goNextSection();
         },
-        error: () => {
-          this.toastr.error('Save failed');
-        },
+        error: () => {},
       });
   }
 

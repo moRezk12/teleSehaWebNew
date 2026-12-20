@@ -137,7 +137,6 @@ export class DoctorCheckupsPageComponent implements OnInit {
       error: (err) => {
         console.error('Failed to load checkup details:', err);
         this.isLoadingDetails = false;
-        this.toaster.error('تعذر تحميل تفاصيل الكشف');
         this.expandedId = null;
       },
     });

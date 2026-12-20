@@ -190,13 +190,7 @@ export class AddEditDiagnosisComponent implements OnInit {
         this.diagnosisState.markDiagnosisRecorded();
         this.closeDiagnosis.emit();
       },
-      error: (err) => {
-        const apiError = err?.error;
-        this.toastr.error(
-          apiError?.message ||
-            (typeof apiError === 'string' && apiError ? apiError : 'تعذر حفظ التشخيص'),
-        );
-      },
+      error: () => {},
     });
   }
 }

@@ -158,28 +158,7 @@ export class AssistantSettingComponent {
             this.isAddingAssistant = false;
             this.editingId = null;
           },
-          error: (err) => {
-            const apiError = err?.error;
-            if (apiError?.message) {
-              this.toastr.error(apiError.message);
-              return;
-            }
-            if (Array.isArray(apiError?.errors)) {
-              apiError.errors.forEach((errItem: any) => {
-                const msg = errItem?.message || errItem;
-                const field = errItem?.field ? `${errItem.field}: ` : '';
-                this.toastr.error(`${field}${msg}`);
-              });
-            } else if (apiError?.errors) {
-              Object.entries(apiError.errors).forEach(([key, messages]: [string, any]) => {
-                if (Array.isArray(messages)) {
-                  messages.forEach((msg: string) => this.toastr.error(`${key} : ${msg}`));
-                } else {
-                  this.toastr.error(`${key} : ${messages}`);
-                }
-              });
-            }
-          },
+          error: () => {},
         });
     } else {
       this.doctorAuthService
@@ -191,28 +170,7 @@ export class AssistantSettingComponent {
             this.assistantForm.reset();
             this.isAddingAssistant = false;
           },
-          error: (err) => {
-            const apiError = err?.error;
-            if (apiError?.message) {
-              this.toastr.error(apiError.message);
-              return;
-            }
-            if (Array.isArray(apiError?.errors)) {
-              apiError.errors.forEach((errItem: any) => {
-                const msg = errItem?.message || errItem;
-                const field = errItem?.field ? `${errItem.field}: ` : '';
-                this.toastr.error(`${field}${msg}`);
-              });
-            } else if (apiError?.errors) {
-              Object.entries(apiError.errors).forEach(([key, messages]: [string, any]) => {
-                if (Array.isArray(messages)) {
-                  messages.forEach((msg: string) => this.toastr.error(`${key} : ${msg}`));
-                } else {
-                  this.toastr.error(`${key} : ${messages}`);
-                }
-              });
-            }
-          },
+          error: () => {},
         });
     }
   }
@@ -237,12 +195,7 @@ export class AssistantSettingComponent {
         this.toastr.success('Deleted Successfully');
         this.getAssitantData();
       },
-      error: (err) => {
-        const apiError = err?.error;
-        if (apiError?.message) {
-          this.toastr.error(apiError.message);
-        }
-      },
+      error: () => {},
     });
   }
 }

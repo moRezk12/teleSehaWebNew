@@ -182,13 +182,7 @@ export class AddEditRadiologyComponent implements OnInit {
         this.toastr.success('تم حفظ طلب الأشعة بنجاح');
         this.closeRadiology.emit();
       },
-      error: (err) => {
-        const apiError = err?.error;
-        this.toastr.error(
-          apiError?.message ||
-            (typeof apiError === 'string' && apiError ? apiError : 'تعذر حفظ طلب الأشعة'),
-        );
-      },
+      error: () => {},
     });
   }
 }

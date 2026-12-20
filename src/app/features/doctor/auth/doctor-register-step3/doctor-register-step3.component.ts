@@ -17,6 +17,7 @@ import { GlobalUserStateService } from '../../../../core/services/state/global-u
 import { DoctorRegistrationStateService } from '../../../../core/services/state/doctor-registration-state.service';
 import { SpecialtiesService } from '../../../../shared/services/specialties.service';
 import { DoctorAuthService } from '../../service/doctor-auth.service';
+import { parseApiError } from '../../../../core/utils/api-error.utils';
 
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -338,30 +339,7 @@ export class DoctorRegisterStep3Component {
         },
         error: (err: any) => {
           this.isLoading = false;
-          if (err?.error?.errors) {
-            const apiErrors = err.error.errors;
-            Object.keys(apiErrors).forEach(key => {
-              apiErrors[key].forEach((msg: string) => {
-                this.toastr.error(`${key}: ${msg}`, 'Error');
-              });
-
-              const control = this.basicInfoForm.get(key);
-              if (control) {
-                control.setErrors({ serverError: apiErrors[key][0] });
-                control.markAsTouched();
-              } else if (key.startsWith('OtherCertificates')) {
-                const otherControl = this.basicInfoForm.get('OtherCertificates');
-                if (otherControl) {
-                  otherControl.setErrors({ serverError: apiErrors[key][0] });
-                  otherControl.markAsTouched();
-                }
-              }
-            });
-          } else if (err?.error?.message || err?.error?.Message) {
-            this.toastr.error(err.error.message || err.error.Message, 'Error');
-          } else {
-            this.toastr.error('An unexpected error occurred.', 'Error');
-          }
+          this.handleServerError(err);
         }
       });
     } else {
@@ -374,32 +352,42 @@ export class DoctorRegisterStep3Component {
         },
         error: (err: any) => {
           this.isLoading = false;
-          if (err?.error?.errors) {
-            const apiErrors = err.error.errors;
-            Object.keys(apiErrors).forEach(key => {
-              apiErrors[key].forEach((msg: string) => {
-                this.toastr.error(`${key}: ${msg}`, 'Error');
-              });
-
-              const control = this.basicInfoForm.get(key);
-              if (control) {
-                control.setErrors({ serverError: apiErrors[key][0] });
-                control.markAsTouched();
-              } else if (key.startsWith('OtherCertificates')) {
-                const otherControl = this.basicInfoForm.get('OtherCertificates');
-                if (otherControl) {
-                  otherControl.setErrors({ serverError: apiErrors[key][0] });
-                  otherControl.markAsTouched();
-                }
-              }
-            });
-          } else if (err?.error?.message || err?.error?.Message) {
-            this.toastr.error(err.error.message || err.error.Message, 'Error');
-          } else {
-            this.toastr.error('An unexpected error occurred.', 'Error');
-          }
+          this.handleServerError(err);
         }
       });
+    }
+  }
+
+  private handleServerError(err: unknown) {
+    const parsed = parseApiError(err);
+
+    for (const [key, msg] of Object.entries(parsed.fieldErrors)) {
+      const exactControl = this.basicInfoForm.get(key);
+      if (exactControl) {
+        exactControl.setErrors({ serverError: msg });
+        exactControl.markAsTouched();
+        continue;
+      }
+
+      const lowerKey = key.toLowerCase();
+      const matchedName = Object.keys(this.basicInfoForm.controls).find(
+        (ctrlKey) => ctrlKey.toLowerCase() === lowerKey,
+      );
+      if (matchedName) {
+        const ctrl = this.basicInfoForm.get(matchedName);
+        ctrl?.setErrors({ serverError: msg });
+        ctrl?.markAsTouched();
+      } else if (lowerKey.startsWith('othercertificates')) {
+        const otherControl = this.basicInfoForm.get('OtherCertificates');
+        otherControl?.setErrors({ serverError: msg });
+        otherControl?.markAsTouched();
+      }
+    }
+
+    if (parsed.messages.length > 0) {
+      parsed.messages.forEach((msg) => this.toastr.error(msg));
+    } else {
+      this.toastr.error('An unexpected error occurred.');
     }
   }
 

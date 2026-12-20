@@ -8,6 +8,9 @@ import { IApiResponse } from '../../../core/models/api-response';
 import { GlobalUserStateService } from '../../../core/services/state/global-user-state.service';
 import { HubTokenService } from '../../../shared/services/hub-token.service';
 import { SKIP_GLOBAL_LOADING } from '../../../core/interceptor/loading.interceptor';
+import { SKIP_GLOBAL_ERROR_HANDLING } from '../../../core/interceptor/global-handler.interceptor';
+import { parseApiError } from '../../../core/utils/api-error.utils';
+import { ToastrService } from 'ngx-toastr';
 
 export type ChatMediaUploadErrorKind =
   | 'unauthorized'
@@ -25,13 +28,8 @@ export interface ChatMediaUploadError {
 }
 
 function uploadHttpErrorBodyText(err: HttpErrorResponse): string {
-  const e = err.error;
-  if (typeof e === 'string' && e.trim()) return e.trim();
-  if (e && typeof e === 'object') {
-    const o = e as Record<string, unknown>;
-    const t = o['title'] ?? o['detail'] ?? o['message'] ?? o['error'];
-    if (typeof t === 'string' && t.trim()) return t.trim();
-  }
+  const parsed = parseApiError(err);
+  if (parsed.message) return parsed.message;
   return err.message || String(err.status);
 }
 
@@ -97,6 +95,7 @@ export class ChatService implements OnDestroy {
   private platformId = inject(PLATFORM_ID);
   private userState = inject(GlobalUserStateService);
   private hubToken = inject(HubTokenService);
+  private toastr = inject(ToastrService);
   private hubConnection: signalR.HubConnection | null = null;
   private currentRoomId: string | number | null = null;
   private joinedSignalRGroup: string | null = null;
@@ -162,9 +161,14 @@ export class ChatService implements OnDestroy {
 
   private _postChatMultipart(
     url: string,
-    fd: FormData
+    fd: FormData,
+    skipGlobalError = false
   ): Observable<Record<string, unknown>> {
-    const httpOpts = { ...this._chatAuthHeaders(), responseType: 'text' as const };
+    const authOpts = this._chatAuthHeaders();
+    if (skipGlobalError) {
+      authOpts.context.set(SKIP_GLOBAL_ERROR_HANDLING, true);
+    }
+    const httpOpts = { ...authOpts, responseType: 'text' as const };
     return this.http.post(url, fd, httpOpts).pipe(
       map((text: string | null) => this._parseUploadSuccessResponseText(text))
     );
@@ -187,6 +191,10 @@ export class ChatService implements OnDestroy {
   }
 
   private _shouldTryNextUploadShape(e: HttpErrorResponse): boolean {
+    const parsed = parseApiError(e);
+    if (parsed.raw?.success === false || parsed.codes.length > 0) {
+      return false;
+    }
     if (e.status === 404 || e.status === 415) return true;
     if (e.status === 400) {
       return classifyChatMediaUploadHttpError(e).kind !== 'forbidden_checkup';
@@ -206,7 +214,7 @@ export class ChatService implements OnDestroy {
     const id = String(checkupId);
     const enc = encodeURIComponent(id);
 
-    const post = (url: string, form: FormData) => this._postChatMultipart(url, form);
+    const post = (url: string, form: FormData) => this._postChatMultipart(url, form, true);
 
     const fdPrimary = this._formCheckUpAndFile(checkupId, file);
     const fdFileOnly = () => {
@@ -728,6 +736,7 @@ export class ChatService implements OnDestroy {
     const MAX_CHAT_FILE_SIZE_BYTES = 24 * 1024 * 1024; // 24MB
     if (file.size > MAX_CHAT_FILE_SIZE_BYTES) {
       console.error(`[ChatService] File size (${file.size} bytes) exceeds maximum limit of 24MB.`);
+      this.toastr.error('حجم الملف يتجاوز الحد المسموح به (24 ميجابايت).');
       markUploadFailed();
       return;
     }
@@ -752,6 +761,7 @@ export class ChatService implements OnDestroy {
         this.sendMessage(checkupId, url, { isDoctor, messageType: messageTypeHub });
       },
       error: (err: HttpErrorResponse) => {
+        const parsed = parseApiError(err);
         const classified = classifyChatMediaUploadHttpError(err);
         console.error(
           '[ChatService] upload-media failed (HTTP, not SignalR):',
@@ -759,6 +769,11 @@ export class ChatService implements OnDestroy {
           classified.message,
           err
         );
+        if (parsed.messages.length > 0) {
+          parsed.messages.forEach((msg) => this.toastr.error(msg));
+        } else {
+          this.toastr.error('تعذر رفع الملف، حاول مرة أخرى.');
+        }
         if (previewUrl) {
           try {
             URL.revokeObjectURL(previewUrl);
